@@ -58,7 +58,8 @@ without `/digest?format=md`:
 
 - `<trace>/digest?format=md`: the actions, the failed action, console errors
   and failed requests. Start here.
-- `<trace>/requests?format=md`: the network requests. Then
+- `<trace>/requests`: the network requests as JSON. Filter with `?url=<part>`,
+  `?status=failed` or `?requestBody=<text the page sent>`. Then
   `<trace>/requests/<index>/body` for a response body and
   `<trace>/requests/<index>/request-body` for what the page sent.
 - `<trace>/snapshots/failure?format=text`: the page text at the failure
