@@ -36,7 +36,11 @@ const resolvers = {
   Viewer: () => ({ name: "Ana", plan: "Team" }),
   applyDiscount: ({ code }) => {
     const { subtotal, discount, ...applied } = lookupDiscount(code);
-    return { ...applied, discount, total: subtotal - discount };
+    return {
+      ...applied,
+      discountCents: discount,
+      totalCents: subtotal - discount,
+    };
   },
 };
 
