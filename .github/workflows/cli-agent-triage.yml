@@ -1,0 +1,47 @@
+name: Checkout E2E
+
+on:
+  pull_request:
+    paths: ["cli-agent-triage/**", ".github/workflows/cli-agent-triage.yml"]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: cli-agent-triage
+    env:
+      # This example records to Currents staging. For Currents cloud, remove
+      # CURRENTS_API_URL and CURRENTS_OIDC_AUDIENCE.
+      CURRENTS_API_URL: https://cy-staging.currents.dev
+      CURRENTS_OIDC_AUDIENCE: currents:record-key:staging
+      CURRENTS_OIDC_POLICY_ID: 6b0e491646d8fb74a5a5d2ee
+      CURRENTS_PROJECT_ID: j97XyF
+      CURRENTS_CI_BUILD_ID: ${{ github.repository }}-checkout-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: cli-agent-triage/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Get a Currents record key
+        run: |
+          CURRENTS_RECORD_KEY=$(npx currents ci auth get-record-key --oidc-provider github-actions)
+          echo "::add-mask::$CURRENTS_RECORD_KEY"
+          echo "CURRENTS_RECORD_KEY=$CURRENTS_RECORD_KEY" >> "$GITHUB_ENV"
+      - name: Playwright tests
+        run: npx playwright test
+      - name: Revoke the Currents record key
+        if: ${{ always() && env.CURRENTS_RECORD_KEY != '' }}
+        run: npx currents ci auth revoke || echo "::warning::Could not revoke the Currents record key."
