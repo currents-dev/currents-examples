@@ -7,7 +7,9 @@ failure, the test history and the Playwright trace, then fixes the code.
 ```bash
 npm ci
 npx playwright install chromium
-npx playwright test
+npx playwright test --reporter=list
 ```
+
+CI adds the Currents reporter, which needs a record key.
 
 The agent instructions are in [`.github/skills/`](./.github/skills).
