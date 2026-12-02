@@ -74,7 +74,7 @@ form.addEventListener("submit", async (event) => {
   const code = input.value.trim();
   const { data, errors } = await graphql(
     `mutation ApplyDiscount($code: String!) {
-      applyDiscount(code: $code) { code percent discount total }
+      applyDiscount(code: $code) { code percent discountCents totalCents }
     }`,
     { code },
   );
@@ -84,11 +84,11 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
-  const { discount, total, percent, code: applied } = data.applyDiscount;
+  const { discountCents, totalCents, percent, code: applied } = data.applyDiscount;
   renderTotals({
     subtotal: subtotalCents,
-    discount,
-    total,
+    discount: discountCents,
+    total: totalCents,
   });
   status.className = "status ok";
   status.textContent = `${applied} applied: ${percent}% off`;
