@@ -25,20 +25,22 @@ spec file's `instanceId` and `status`.
 ## 2. Read the failures of the run
 
 ```bash
-npx currents api /v1/context -X GET -f run_id=<run-id> -f format=md
+npx currents api /v1/context -X GET -f run_id=<run-id> -f format=json > failures.json
+jq '.data.list[] | {title, error: .error.message, instanceId, testId, signature, trace: .assets.traces[0].traceApiUrl}' failures.json
 ```
 
-For each failed test: the error, the code at the failing line, the failing
-step, and its `instance_id` and `test_id`.
+For each failed test: the error, its `instanceId`, `testId` and `signature`,
+and the trace API link of its Playwright trace.
 
 ## 3. Read one failed test in full
 
 ```bash
-npx currents api /v1/context -X GET -f instance_id=<instance-id> -f test_id=<test-id> -f format=md
+npx currents api /v1/context -X GET -f instance_id=<instance-id> -f test_id=<test-id> -f format=json > test.json
 ```
 
-This adds every step, links to the screenshot and video, an "explore trace"
-link, and the test `Signature`.
+`.data` adds every step (`steps`), the failing step with the step before and
+after it (`failureContext`), the code at the failing line (`error.snippet`),
+and links to the screenshot and video (`assets`).
 
 ## 4. Check the history of the test
 
@@ -53,9 +55,8 @@ commit is flaky; say so instead of changing app code.
 
 ## 5. Read the trace with the trace API
 
-The "explore trace" link reads the Playwright trace in small parts. Do not
-download the trace zip. Call the link with `curl`; `<trace>` is the link
-without `/digest?format=md`:
+The trace API link (`traceApiUrl`) reads the Playwright trace in small parts.
+Do not download the trace zip. Call it with `curl`; `<trace>` is the link:
 
 - `<trace>/digest?format=md`: the actions, the failed action, console errors
   and failed requests. Start here.
