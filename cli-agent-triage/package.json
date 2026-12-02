@@ -1,0 +1,14 @@
+{
+  "name": "cli-agent-triage",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@currents/cmd": "^3.6.0",
+    "@currents/playwright": "^2.13.0",
+    "@playwright/test": "^1.65.1"
+  }
+}
