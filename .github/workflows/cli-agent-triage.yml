@@ -1,0 +1,31 @@
+name: Checkout E2E
+
+on:
+  pull_request:
+    paths: ["cli-agent-triage/**", ".github/workflows/cli-agent-triage.yml"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: cli-agent-triage
+    env:
+      CURRENTS_RECORD_KEY: ${{ secrets.CURRENTS_RECORD_KEY }}
+      CURRENTS_PROJECT_ID: NoDUyh
+      CURRENTS_CI_BUILD_ID: ${{ github.repository }}-checkout-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: cli-agent-triage/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Playwright tests
+        run: npx playwright test
